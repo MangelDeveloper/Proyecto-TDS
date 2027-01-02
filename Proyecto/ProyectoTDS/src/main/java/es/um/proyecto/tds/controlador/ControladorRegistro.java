@@ -256,7 +256,7 @@ public enum ControladorRegistro implements IControladorRegistro {
 			    if (suma.compareTo(BigDecimal.valueOf(alerta.getLimite())) > 0) {
 
 			        Notificacion notificacion =
-			            new Notificacion(alerta.getId(), registro.getFecha(), false);
+			            new Notificacion(alerta.getId(), LocalDate.now(), false);
 
 			        notificacionDAO.crear(notificacion);
 

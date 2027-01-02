@@ -13,8 +13,8 @@ import es.um.proyecto.tds.repositorio.dao.NotificacionDAO;
  
 enum NotificacionSQLite implements NotificacionDAO{
 	INSTANCE;
-	
-	private static final String SQL_INSERT = "INSERT INTO Notificacion (alerta, fecha, leida) VALUES (?,?,?)";
+
+	private static final String SQL_INSERT = "INSERT OR IGNORE INTO Notificacion (alerta, fecha, leida) VALUES (?,?,?)";
 	
 	private static final String SQL_SELECT_ALL = "SELECT alerta, fecha, leida FROM Notificacion";
 
