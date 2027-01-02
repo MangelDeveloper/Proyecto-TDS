@@ -78,10 +78,10 @@ public class MainViewController {
     //Dimensiones de la ventana alerta
     private final double WIDTH_ALERTA = 0.22;
     private final double HEIGHT_ALERTA = 0.15;
-    private final int MIN_WIDTH_ALERTA_WINDOW = 535;
-    private final int MIN_HEIGHT_ALERTA_WINDOW = 260;
-    private final int MAX_WIDTH_ALERTA_WINDOW = 980;
-    private final int MAX_HEIGHT_ALERTA_WINDOW = 400;
+    private final int MIN_WIDTH_ALERTA_WINDOW = 900;
+    private final int MIN_HEIGHT_ALERTA_WINDOW = 700;
+    private final int MAX_WIDTH_ALERTA_WINDOW = 1080;
+    private final int MAX_HEIGHT_ALERTA_WINDOW = 900;
 
     @FXML
     private void initialize() {

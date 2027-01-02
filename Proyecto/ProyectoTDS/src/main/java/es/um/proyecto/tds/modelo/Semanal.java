@@ -16,7 +16,7 @@ public enum Semanal implements Periodicidad{
 	@Override
 	public LocalDate getFinPeriodo() {
 		   LocalDate fechaActual = LocalDate.now();
-		   return fechaActual.with(TemporalAdjusters.previousOrSame(DayOfWeek.SATURDAY));
+		   return fechaActual.with(TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY));
 	}
 
 }
