@@ -19,22 +19,18 @@ import javafx.scene.control.Alert;
 
 // Controlador de registros Y CATEGORÍAS concreto. (Singleton)
 
-public enum ControladorRegistro implements IControladorRegistro {
-
-	INSTANCE;
+public class ControlRegistroImpl implements ControlRegistro {
 
 	// Los DAO acceden al respositorio de categorias y de registros
 	private final CategoriaDAO categoriaDAO;
 	private final RegistroDAO registroDAO;
-	private final AlertaDAO alertaDAO;
-	private final NotificacionDAO notificacionDAO;
+	private final ControlAlerta controlAlerta;
+
 	
-	ControladorRegistro() {
-		FactoryDAO factory = FactoryDAO.getFactoryDAO();
+	public ControlRegistroImpl(FactoryDAO factory, ControlAlerta controlAlerta) {
 		this.categoriaDAO = factory.getCategoriaDAO();
 		this.registroDAO = factory.getRegistroDAO();
-		this.alertaDAO = factory.getAlertaDAO();
-		this.notificacionDAO = factory.getNotificacionDAO();
+		this.controlAlerta = controlAlerta;
 	}
 	
 	
@@ -205,10 +201,11 @@ public enum ControladorRegistro implements IControladorRegistro {
 	}
 
 	@Override
-	public void crearRegistro(Registro registro) throws Exception {
-
-		if (registro == null)
-			throw new IllegalArgumentException("El registro no puede ser nulo.");
+	public void crearRegistro(LocalDate fecha, BigDecimal cantidad, Categoria categoria, String concepto, String metodoPago) throws Exception {
+		
+		Registro registro = new Registro(fecha, cantidad, categoria);
+		registro.setConcepto(concepto != null ? concepto : "");
+		registro.setMetodoPago(metodoPago != null ? metodoPago : "");
 		
 		if (registro.getId() != 0)
 			throw new IllegalArgumentException("Un registro nuevo no puede tener id asignado.");
@@ -219,49 +216,8 @@ public enum ControladorRegistro implements IControladorRegistro {
 			registroDAO.crear(registro);
 
 			List<Registro> registros = registroDAO.getAll();
-			List<Alerta> alertas = alertaDAO.getAll();
-
-			for (Alerta alerta : alertas) {
-
-			    LocalDate fechaInicio = alerta.getPeriodicidad().getInicioPeriodo();
-			    LocalDate fechaFin = alerta.getPeriodicidad().getFinPeriodo();
-
-			    BigDecimal suma = registros.stream()
-			        //Comprobar que el registro pertenece al periodo semanal o mensual
-			        .filter(r ->
-			            !r.getFecha().isBefore(fechaInicio) &&
-			            !r.getFecha().isAfter(fechaFin)
-			        )
-			        //Si la alerta tiene categoría, filtrar por ella
-			        .filter(r ->
-			            alerta.getCategoria() == null ||
-			            (r.getCategoria() != null &&
-			             r.getCategoria().getNombre().equals(
-			                 alerta.getCategoria().getNombre()
-			             ))
-			        )
-			        //Obtener las cantidades
-			        .map(Registro::getCantidad)
-			        //Sumar los importes
-			        .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-			    //Comprobar si se ha superado el límite
-			    if (suma.compareTo(BigDecimal.valueOf(alerta.getLimite())) > 0) {
-
-			        Notificacion notificacion =
-			            new Notificacion(alerta.getId(), registro.getFecha(), false);
-
-			        notificacionDAO.crear(notificacion);
-
-			        Alert warning = new Alert(Alert.AlertType.WARNING);
-			        warning.setTitle("Notificación");
-			        warning.setHeaderText(null);
-			        warning.setContentText(
-			            "Se ha excedido el límite de gasto " + alerta.getLimite()
-			        );
-			        warning.showAndWait();
-			    }
-			}
+			
+			//-- TODO
 			
 		} catch (Exception e) {
 			System.err.println("[ControladorRegistro] No se pudo guardar el gasto en la base de datos. Detalle: "
@@ -272,17 +228,13 @@ public enum ControladorRegistro implements IControladorRegistro {
 	}
 
 	@Override
-	public void crearRegistro(LocalDate fecha, BigDecimal cantidad, Categoria categoria, String concepto, String metodoPago) throws Exception {
-		Registro registro = new Registro(fecha, cantidad, categoria);
+	public void modificarRegistro(int id, LocalDate fecha, BigDecimal cantidad, Categoria categoria, String concepto, String metodoPago) throws Exception {
+		Registro registro = obtenerRegistro(id);
+		registro.setFecha(fecha);
+		registro.setCantidad(cantidad);
+		registro.setCategoria(categoria);
 		registro.setConcepto(concepto != null ? concepto : "");
 		registro.setMetodoPago(metodoPago != null ? metodoPago : "");
-		crearRegistro(registro);
-	}
-
-	@Override
-	public void modificarRegistro(Registro registro) throws Exception {
-		if (registro == null)
-			throw new IllegalArgumentException("El registro no puede ser nulo.");
 		
 		if (registro.getId() <= 0)
 			throw new IllegalArgumentException("El registro debe tener un id válido para poder modificarse.");
@@ -298,17 +250,6 @@ public enum ControladorRegistro implements IControladorRegistro {
 			e.printStackTrace();
 			throw new Exception("No se pudo modificar el gasto en la base de datos.", e);
 		}
-	}
-
-	@Override
-	public void modificarRegistro(int id, LocalDate fecha, BigDecimal cantidad, Categoria categoria, String concepto, String metodoPago) throws Exception {
-		Registro registro = obtenerRegistro(id);
-		registro.setFecha(fecha);
-		registro.setCantidad(cantidad);
-		registro.setCategoria(categoria);
-		registro.setConcepto(concepto != null ? concepto : "");
-		registro.setMetodoPago(metodoPago != null ? metodoPago : "");
-		modificarRegistro(registro);
 	}
 
 	@Override
@@ -383,82 +324,5 @@ public enum ControladorRegistro implements IControladorRegistro {
 		if (!errores.isEmpty())
 			throw new IllegalArgumentException("No se puede guardar el registro:\n - " + String.join("\n - ", errores));
 		
-	}
-
-	@Override
-	public List<Alerta> getAlertasAll() throws Exception {
-		try {
-			return alertaDAO.getAll();
-		} catch (Exception e) {
-			System.err
-					.println("[ControladorRegistro] No se pudieron cargar las alertas de la base de datos. Detalle: "
-							+ e.getMessage());
-			e.printStackTrace();
-			throw new Exception("No se pudieron cargar las alertas de la base de datos.", e);
-		}
-	}
-	
-	@Override
-	public List<Alerta> getAlertasBy(Categoria categoria) throws Exception {
-		try {
-			return alertaDAO.getByCategory(categoria);
-		} catch (Exception e) {
-			System.err
-					.println("[ControladorRegistro] No se pudieron cargar las alertas de la base de datos. Detalle: "
-							+ e.getMessage());
-			e.printStackTrace();
-			throw new Exception("No se pudieron cargar las alertas de la base de datos.", e);
-		}
-	}
-
-	@Override
-	public Optional<Alerta> getAlertasBy(int id) throws Exception{
-		try {
-			return alertaDAO.getById(id);
-		} catch (Exception e) {
-			System.err
-					.println("[ControladorRegistro] No se pudieron cargar la alerta de la base de datos. Detalle: "
-							+ e.getMessage());
-			e.printStackTrace();
-			throw new Exception("No se pudieron cargar la alerta de la base de datos.", e);
-		}
-	}
-	
-	@Override
-	public void crearAlertas(double limite, Categoria categoria, Periodicidad periodicidad) throws Exception {
-		Alerta alerta = new Alerta(limite, categoria, periodicidad);
-		
-		try {
-			alertaDAO.crear(alerta);
-		} catch (Exception e) {
-			System.err.println("[ControladorRegistro] No se pudo guardar la alerta en la base de datos. Detalle: "
-					+ e.getMessage());
-			e.printStackTrace();
-			throw new Exception("No se pudo guardar la alerta en la base de datos.", e);
-		}
-	}
-
-	@Override
-	public void modificarAlertas(int id, double limite, Categoria categoria, Periodicidad periodicidad)
-			throws Exception {
-		Alerta alerta = new Alerta(limite, categoria, periodicidad);
-		alerta.setId(id);
-		alertaDAO.actualizar(alerta);
-		
-	}
-
-	@Override
-	public void borrarAlertas(int id) throws Exception {
-		alertaDAO.borrar(id);
-	}
-	
-	public List<Notificacion> getNotificacionesAll() throws Exception {
-	    try {
-	        return notificacionDAO.getAll();
-	    } catch (Exception e) {
-	        throw new Exception(
-	            "No se pudieron recuperar las notificaciones.", e
-	        );
-	    }
 	}
 }

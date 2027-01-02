@@ -1,5 +1,5 @@
 
-package es.um.proyecto.tds.controlador;
+package es.um.proyecto.tds.vista;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -28,7 +28,7 @@ public class NotificacionViewController {
     @FXML
     private TableColumn<Notificacion, String> colEstado;
 
-    private final ControladorRegistro controlador = ControladorRegistro.INSTANCE;
+    private final ControlRegistroImpl controlador = ControlRegistroImpl.INSTANCE;
     private final ObservableList<Notificacion> notificaciones = FXCollections.observableArrayList();
     private static final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 

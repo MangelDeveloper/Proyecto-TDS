@@ -1,7 +1,7 @@
 package es.um.proyecto.tds.arranque;
 
 import java.io.IOException;
-import es.um.proyecto.tds.controlador.ControladorRegistro;
+import es.um.proyecto.tds.controlador.ControlRegistroImpl;
 import es.um.proyecto.tds.repositorio.SQLiteConection;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
@@ -26,7 +26,7 @@ public class App extends Application {
     	// se crea la base de datos inicial (las tablas) y las 4 categorías por defecto 
         try {
             SQLiteConection.crearBaseDatos();
-            ControladorRegistro.INSTANCE.inicializarCategorias();
+            ControlRegistroImpl.INSTANCE.inicializarCategorias();
         } catch (Exception e) {
             e.printStackTrace();
         }

@@ -13,7 +13,7 @@ import es.um.proyecto.tds.modelo.Registro;
 
 //Controlador de registros Y CATEGORÍAS
 
-public interface IControladorRegistro {
+public interface ControlRegistro {
 
 	// métodos para controlar las categorías
 	List<Categoria> listarCategorias() throws Exception;
@@ -33,32 +33,11 @@ public interface IControladorRegistro {
 
 	Registro obtenerRegistro(int id) throws Exception;
 
-	void crearRegistro(Registro registro) throws Exception;
-
 	void crearRegistro(LocalDate fecha, BigDecimal cantidad, Categoria categoria, String concepto, String metodoPago)
 			throws Exception;
-
-	void modificarRegistro(Registro registro) throws Exception;
 
 	void modificarRegistro(int id, LocalDate fecha, BigDecimal cantidad, Categoria categoria, String concepto,
 			String metodoPago) throws Exception;
 
 	void borrarRegistro(int id) throws Exception;
-	
-	//Métodos para controlar las Alertas
-	List<Alerta> getAlertasAll() throws Exception;
-
-	List<Alerta> getAlertasBy(Categoria categoria) throws Exception;
-	
-	Optional<Alerta> getAlertasBy(int id) throws Exception;
-	
-	void crearAlertas(double limite, Categoria categoria, Periodicidad periodicidad) throws Exception;
-
-	void modificarAlertas(int id, double limite, Categoria categoria, Periodicidad periodicidad) throws Exception;
-
-	void borrarAlertas(int id) throws Exception;
-	
-	//Método para controlar las notificaciones
-	
-	List<Notificacion> getNotificacionesAll() throws Exception;
 }

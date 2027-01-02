@@ -1,4 +1,4 @@
-package es.um.proyecto.tds.controlador;
+package es.um.proyecto.tds.vista;
 
 
 
@@ -59,7 +59,7 @@ public class AlertaViewController {
     @FXML private TableColumn<Alerta, Void> colAcciones;
     
     // ---- Modelo ----
-    private final ControladorRegistro controlador = ControladorRegistro.INSTANCE;
+    private final ControlRegistroImpl controlador = ControlRegistroImpl.INSTANCE;
     private final ObservableList<Categoria> categorias = FXCollections.observableArrayList();
     private final ObservableList<Alerta> alertas = FXCollections.observableArrayList();
     private boolean isEditando = false;

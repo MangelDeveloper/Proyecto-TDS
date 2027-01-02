@@ -1,5 +1,6 @@
-package es.um.proyecto.tds.controlador;
+package es.um.proyecto.tds.vista;
 
+import es.um.proyecto.tds.controlador.ControlRegistroImpl;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -19,7 +20,7 @@ public class LecturaViewController {
     @FXML private Button btnCerrar;
     
     // ---- Modelo ----
-    private final ControladorRegistro controlador = ControladorRegistro.INSTANCE;
+    private final ControlRegistroImpl controlador = ControlRegistroImpl.INSTANCE;
     
     
     @FXML
