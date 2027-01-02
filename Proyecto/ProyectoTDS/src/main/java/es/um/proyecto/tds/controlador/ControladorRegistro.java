@@ -75,11 +75,8 @@ public enum ControladorRegistro implements IControladorRegistro {
 	}
 
 	@Override
-	// la categoria se crea normalizada
-	public void crearCategoria(Categoria categoria) throws Exception {
-		if (categoria == null) {
-			throw new IllegalArgumentException("La categoría no puede ser nula.");
-		}
+	public void crearCategoria(String nombre) throws Exception {
+		Categoria categoria = new Categoria(nombre);
 
 		// quitamos los espacios iniciales y finales y lo pasa todo a minusculas
 		String nombreNormalizado = normalizarNombre(categoria.getNombre());
@@ -101,11 +98,6 @@ public enum ControladorRegistro implements IControladorRegistro {
 		}
 	}
 
-	@Override
-	public void crearCategoria(String nombre) throws Exception {
-		Categoria categoria = new Categoria(nombre);
-		crearCategoria(categoria);
-	}
 
 	@Override
 	public void modificarCategoria(Categoria categoria, String nuevoNombre) throws Exception {
@@ -205,11 +197,11 @@ public enum ControladorRegistro implements IControladorRegistro {
 	}
 
 	@Override
-	public void crearRegistro(Registro registro) throws Exception {
+	public void crearRegistro(LocalDate fecha, BigDecimal cantidad, Categoria categoria, String concepto, String metodoPago) throws Exception {
+		Registro registro = new Registro(fecha, cantidad, categoria);
+		registro.setConcepto(concepto != null ? concepto : "");
+		registro.setMetodoPago(metodoPago != null ? metodoPago : "");
 
-		if (registro == null)
-			throw new IllegalArgumentException("El registro no puede ser nulo.");
-		
 		if (registro.getId() != 0)
 			throw new IllegalArgumentException("Un registro nuevo no puede tener id asignado.");
 		
@@ -272,17 +264,13 @@ public enum ControladorRegistro implements IControladorRegistro {
 	}
 
 	@Override
-	public void crearRegistro(LocalDate fecha, BigDecimal cantidad, Categoria categoria, String concepto, String metodoPago) throws Exception {
-		Registro registro = new Registro(fecha, cantidad, categoria);
+	public void modificarRegistro(int id, LocalDate fecha, BigDecimal cantidad, Categoria categoria, String concepto, String metodoPago) throws Exception {
+		Registro registro = obtenerRegistro(id);
+		registro.setFecha(fecha);
+		registro.setCantidad(cantidad);
+		registro.setCategoria(categoria);
 		registro.setConcepto(concepto != null ? concepto : "");
 		registro.setMetodoPago(metodoPago != null ? metodoPago : "");
-		crearRegistro(registro);
-	}
-
-	@Override
-	public void modificarRegistro(Registro registro) throws Exception {
-		if (registro == null)
-			throw new IllegalArgumentException("El registro no puede ser nulo.");
 		
 		if (registro.getId() <= 0)
 			throw new IllegalArgumentException("El registro debe tener un id válido para poder modificarse.");
@@ -298,17 +286,6 @@ public enum ControladorRegistro implements IControladorRegistro {
 			e.printStackTrace();
 			throw new Exception("No se pudo modificar el gasto en la base de datos.", e);
 		}
-	}
-
-	@Override
-	public void modificarRegistro(int id, LocalDate fecha, BigDecimal cantidad, Categoria categoria, String concepto, String metodoPago) throws Exception {
-		Registro registro = obtenerRegistro(id);
-		registro.setFecha(fecha);
-		registro.setCantidad(cantidad);
-		registro.setCategoria(categoria);
-		registro.setConcepto(concepto != null ? concepto : "");
-		registro.setMetodoPago(metodoPago != null ? metodoPago : "");
-		modificarRegistro(registro);
 	}
 
 	@Override
@@ -461,4 +438,5 @@ public enum ControladorRegistro implements IControladorRegistro {
 	        );
 	    }
 	}
+
 }

@@ -20,7 +20,6 @@ public interface IControladorRegistro {
 
 	void inicializarCategorias() throws Exception;
 
-	void crearCategoria(Categoria categoria) throws Exception;
 
 	void crearCategoria(String nombre) throws Exception;
 
@@ -33,12 +32,8 @@ public interface IControladorRegistro {
 
 	Registro obtenerRegistro(int id) throws Exception;
 
-	void crearRegistro(Registro registro) throws Exception;
-
 	void crearRegistro(LocalDate fecha, BigDecimal cantidad, Categoria categoria, String concepto, String metodoPago)
 			throws Exception;
-
-	void modificarRegistro(Registro registro) throws Exception;
 
 	void modificarRegistro(int id, LocalDate fecha, BigDecimal cantidad, Categoria categoria, String concepto,
 			String metodoPago) throws Exception;
