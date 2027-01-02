@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21.0.2"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="es.um.proyecto.tds.controlador.NotificacionViewController"
+      spacing="12.0"
+      prefWidth="650.0"
+      prefHeight="400.0">
+
+    <padding>
+        <Insets top="15.0" right="15.0" bottom="15.0" left="15.0"/>
+    </padding>
+
+    <Label text="Notificaciones"
+           style="-fx-font-size: 20px; -fx-font-weight: bold;"/>
+
+    <TableView fx:id="tblNotificaciones"
+               VBox.vgrow="ALWAYS">
+
+        <columns>
+            <TableColumn fx:id="colAlerta"
+                         text="Alerta"
+                         prefWidth="150.0"
+                         minWidth="100.0"/>
+
+            <TableColumn fx:id="colFecha"
+                         text="Fecha"
+                         prefWidth="200.0"
+                         minWidth="120.0"/>
+
+            <TableColumn fx:id="colEstado"
+                         text="Estado"
+                         prefWidth="200.0"
+                         minWidth="120.0"/>
+        </columns>
+
+        <columnResizePolicy>
+            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+        </columnResizePolicy>
+
+    </TableView>
+
+</VBox>

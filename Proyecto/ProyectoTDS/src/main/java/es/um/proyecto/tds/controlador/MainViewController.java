@@ -63,6 +63,7 @@ public class MainViewController {
     @FXML private Button btnNoLeidas;
     @FXML private Button btnAbrirVentana;
     @FXML private Button btnAddAlerta;
+    @FXML private Button btnNotificaciones;
 
     // ---- Modelo ----
     private final ControladorRegistro controlador = ControladorRegistro.INSTANCE;
@@ -74,6 +75,7 @@ public class MainViewController {
     private final String PATH_VIEW_ALERTA = "/es/um/proyecto/tds/view/alerta-view.fxml";
     private final String PATH_VIEW_LECTURA = "/es/um/proyecto/tds/view/lectura-view.fxml";
     private final String PATH_VIEW_CATEGORIA = "/es/um/proyecto/tds/view/categorias-view.fxml";
+    private final String PATH_VIEW_NOTIFICACIONES = "/es/um/proyecto/tds/view/notificaciones-view.fxml";
     
     //Dimensiones de la ventana alerta
     private final double WIDTH_ALERTA = 0.22;
@@ -83,6 +85,14 @@ public class MainViewController {
     private final int MAX_WIDTH_ALERTA_WINDOW = 1080;
     private final int MAX_HEIGHT_ALERTA_WINDOW = 900;
 
+  //Dimensiones de la ventana notificaciones
+    private final double WIDTH_NOTIFICACIONES = 0.22;
+    private final double HEIGHT_NOTIFICACIONES = 0.15;
+    private final int MIN_WIDTH_NOTIFICACIONES_WINDOW = 900;
+    private final int MIN_HEIGHT_NOTIFICACIONES_WINDOW = 700;
+    private final int MAX_WIDTH_NOTIFICACIONES_WINDOW = 1080;
+    private final int MAX_HEIGHT_NOTIFICACIONES_WINDOW = 900;
+    
     @FXML
     private void initialize() {
         configurarTabla();
@@ -102,6 +112,33 @@ public class MainViewController {
         refrescarLista();
     }
 
+    @FXML
+    private void onVerNotificaciones() {
+    	FXMLLoader loader = new FXMLLoader(
+                App.class.getResource(PATH_VIEW_NOTIFICACIONES));
+    	
+    	Scene scene;
+		try {
+			Screen screen = Screen.getPrimary();
+			Rectangle2D bounds = screen.getVisualBounds();
+
+			double width = bounds.getWidth() * WIDTH_NOTIFICACIONES;
+			double height = bounds.getHeight() * HEIGHT_NOTIFICACIONES;
+			
+			scene = new Scene(loader.load(), width, height);
+			Stage stage = new Stage();
+	        stage.setTitle("Historial de notificaciones");
+	        stage.setScene(scene);
+	        stage.setMinWidth(MIN_WIDTH_NOTIFICACIONES_WINDOW);
+	        stage.setMaxWidth(MAX_WIDTH_NOTIFICACIONES_WINDOW);
+	        stage.setMinHeight(MIN_HEIGHT_NOTIFICACIONES_WINDOW);
+	        stage.setMaxHeight(MAX_HEIGHT_NOTIFICACIONES_WINDOW);
+	        stage.show();
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+    }
+    
     @FXML
     private void onAddAlerta() {
     	FXMLLoader loader = new FXMLLoader(
@@ -185,7 +222,6 @@ public class MainViewController {
 	        stage.setScene(scene);
 	        stage.show();
 		} catch (IOException e) {
-			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
     	
@@ -231,17 +267,15 @@ public class MainViewController {
     }
 
     private void onEliminarRegistro(Registro registro) {
-        if (registro == null) {
-            return;
-        }
+        if (registro == null) return;
+        
         Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION);
         confirmacion.setTitle("Eliminar gasto");
         confirmacion.setHeaderText(null);
         confirmacion.setContentText("¿Seguro que quieres borrar el gasto seleccionado?");
         Optional<ButtonType> respuesta = confirmacion.showAndWait();
-        if (respuesta.isEmpty() || respuesta.get() != ButtonType.OK) {
-            return;
-        }
+        if (respuesta.isEmpty() || respuesta.get() != ButtonType.OK) return;
+        
 
         try {
             controlador.borrarRegistro(registro.getId());

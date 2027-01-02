@@ -3,9 +3,11 @@ package es.um.proyecto.tds.controlador;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 import es.um.proyecto.tds.modelo.Alerta;
 import es.um.proyecto.tds.modelo.Categoria;
+import es.um.proyecto.tds.modelo.Notificacion;
 import es.um.proyecto.tds.modelo.Periodicidad;
 import es.um.proyecto.tds.modelo.Registro;
 
@@ -43,14 +45,20 @@ public interface IControladorRegistro {
 
 	void borrarRegistro(int id) throws Exception;
 	
-	// métodos para controlar las Alertas
+	//Métodos para controlar las Alertas
 	List<Alerta> getAlertasAll() throws Exception;
 
 	List<Alerta> getAlertasBy(Categoria categoria) throws Exception;
+	
+	Optional<Alerta> getAlertasBy(int id) throws Exception;
 	
 	void crearAlertas(double limite, Categoria categoria, Periodicidad periodicidad) throws Exception;
 
 	void modificarAlertas(int id, double limite, Categoria categoria, Periodicidad periodicidad) throws Exception;
 
 	void borrarAlertas(int id) throws Exception;
+	
+	//Método para controlar las notificaciones
+	
+	List<Notificacion> getNotificacionesAll() throws Exception;
 }

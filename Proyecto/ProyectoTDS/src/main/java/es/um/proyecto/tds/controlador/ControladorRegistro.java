@@ -37,7 +37,7 @@ public enum ControladorRegistro implements IControladorRegistro {
 		this.notificacionDAO = factory.getNotificacionDAO();
 	}
 	
-
+	
 
 	// CATEGORÍAS -----------------------------------------------------------
 
@@ -227,14 +227,12 @@ public enum ControladorRegistro implements IControladorRegistro {
 			    LocalDate fechaFin = alerta.getPeriodicidad().getFinPeriodo();
 
 			    BigDecimal suma = registros.stream()
-
-			        // Comprobar que el registro pertenece al periodo
+			        //Comprobar que el registro pertenece al periodo semanal o mensual
 			        .filter(r ->
 			            !r.getFecha().isBefore(fechaInicio) &&
 			            !r.getFecha().isAfter(fechaFin)
 			        )
-
-			        // Si la alerta tiene categoría, filtrar por ella
+			        //Si la alerta tiene categoría, filtrar por ella
 			        .filter(r ->
 			            alerta.getCategoria() == null ||
 			            (r.getCategoria() != null &&
@@ -242,14 +240,12 @@ public enum ControladorRegistro implements IControladorRegistro {
 			                 alerta.getCategoria().getNombre()
 			             ))
 			        )
-
-			        // Obtener las cantidades
+			        //Obtener las cantidades
 			        .map(Registro::getCantidad)
-
-			        // Sumar los importes
+			        //Sumar los importes
 			        .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-			    // Comprobar si se ha superado el límite
+			    //Comprobar si se ha superado el límite
 			    if (suma.compareTo(BigDecimal.valueOf(alerta.getLimite())) > 0) {
 
 			        Notificacion notificacion =
@@ -405,7 +401,7 @@ public enum ControladorRegistro implements IControladorRegistro {
 	@Override
 	public List<Alerta> getAlertasBy(Categoria categoria) throws Exception {
 		try {
-			return alertaDAO.getAll();
+			return alertaDAO.getByCategory(categoria);
 		} catch (Exception e) {
 			System.err
 					.println("[ControladorRegistro] No se pudieron cargar las alertas de la base de datos. Detalle: "
@@ -415,6 +411,19 @@ public enum ControladorRegistro implements IControladorRegistro {
 		}
 	}
 
+	@Override
+	public Optional<Alerta> getAlertasBy(int id) throws Exception{
+		try {
+			return alertaDAO.getById(id);
+		} catch (Exception e) {
+			System.err
+					.println("[ControladorRegistro] No se pudieron cargar la alerta de la base de datos. Detalle: "
+							+ e.getMessage());
+			e.printStackTrace();
+			throw new Exception("No se pudieron cargar la alerta de la base de datos.", e);
+		}
+	}
+	
 	@Override
 	public void crearAlertas(double limite, Categoria categoria, Periodicidad periodicidad) throws Exception {
 		Alerta alerta = new Alerta(limite, categoria, periodicidad);
@@ -441,5 +450,15 @@ public enum ControladorRegistro implements IControladorRegistro {
 	@Override
 	public void borrarAlertas(int id) throws Exception {
 		alertaDAO.borrar(id);
+	}
+	
+	public List<Notificacion> getNotificacionesAll() throws Exception {
+	    try {
+	        return notificacionDAO.getAll();
+	    } catch (Exception e) {
+	        throw new Exception(
+	            "No se pudieron recuperar las notificaciones.", e
+	        );
+	    }
 	}
 }

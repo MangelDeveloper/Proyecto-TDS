@@ -23,13 +23,12 @@
             <Label text="Categoría:" />
             <ComboBox fx:id="cmbFiltroCategoria" onAction="#onFiltrar" promptText="Todas" />
             <Button fx:id="btnAddAlerta" onAction="#onAddAlerta" text="Añadir alerta" />
-            <Label text="Ordenar:" />
-            <ComboBox fx:id="cmbOrden" onAction="#onFiltrar" />
             <Button onAction="#onQuitarFiltro" text="Quitar filtro" />
             <Label text="Buscar:" />
-            <TextField fx:id="txtBusqueda" onKeyReleased="#onFiltrar" promptText="concepto o método de pago" />
+            <TextField fx:id="txtBusqueda" onKeyReleased="#onFiltrar" prefHeight="25.0" prefWidth="195.0" promptText="concepto o método de pago" />
             <HBox HBox.hgrow="ALWAYS" />
-            <Button onAction="#onAbrirCategorias" text="Categorías" />
+            <Button fx:id="btnNotificaciones" onAction="#onVerNotificaciones" text="Ver notificaciones" />
+         <Button onAction="#onAbrirCategorias" text="Categorías" />
         </HBox>
     </top>
 

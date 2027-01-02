@@ -16,7 +16,7 @@ public class App extends Application {
     	// se carga el fxml, se crea la escena y se carga en el stage la escena inicial
         FXMLLoader loader = new FXMLLoader(
                 App.class.getResource("/es/um/proyecto/tds/view/main-view.fxml"));
-        Scene scene = new Scene(loader.load(), 950, 640);
+        Scene scene = new Scene(loader.load(), 1000, 640);
         stage.setTitle("Gestión de gastos");
         stage.setScene(scene);
         stage.show();
