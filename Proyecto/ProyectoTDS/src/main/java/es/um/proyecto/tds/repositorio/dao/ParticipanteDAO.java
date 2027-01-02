@@ -10,7 +10,7 @@ public interface ParticipanteDAO {
 
 	public List<Participante> getAll() throws Exception;
 	
-	public void crear(Participante cat) throws Exception;
+	public void crear(Participante participante) throws Exception;
 	
 	public Optional<Participante> getById(String cuentaCompartida, String nombre) throws Exception;
 	

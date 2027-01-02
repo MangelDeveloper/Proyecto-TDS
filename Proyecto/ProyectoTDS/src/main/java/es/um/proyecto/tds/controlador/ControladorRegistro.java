@@ -12,22 +12,27 @@ import es.um.proyecto.tds.modelo.*;
 import es.um.proyecto.tds.repositorio.*;
 import es.um.proyecto.tds.repositorio.dao.AlertaDAO;
 import es.um.proyecto.tds.repositorio.dao.CategoriaDAO;
+import es.um.proyecto.tds.repositorio.dao.CuentaCompartidaDAO;
 import es.um.proyecto.tds.repositorio.dao.FactoryDAO;
 import es.um.proyecto.tds.repositorio.dao.NotificacionDAO;
+import es.um.proyecto.tds.repositorio.dao.ParticipanteDAO;
 import es.um.proyecto.tds.repositorio.dao.RegistroDAO;
 import javafx.scene.control.Alert;
 
-// Controlador de registros Y CATEGORÍAS concreto. (Singleton)
+//Controlador de registros Y CATEGORÍAS concreto. (Singleton)
 
 public enum ControladorRegistro implements IControladorRegistro {
 
 	INSTANCE;
 
-	// Los DAO acceden al respositorio de categorias y de registros
+	//Los DAO acceden al respositorio de categorias y de registros
 	private final CategoriaDAO categoriaDAO;
 	private final RegistroDAO registroDAO;
 	private final AlertaDAO alertaDAO;
 	private final NotificacionDAO notificacionDAO;
+	private final CuentaCompartidaDAO ccompartidaDAO;
+	private final ParticipanteDAO participanteDAO;
+	
 	
 	ControladorRegistro() {
 		FactoryDAO factory = FactoryDAO.getFactoryDAO();
@@ -35,6 +40,8 @@ public enum ControladorRegistro implements IControladorRegistro {
 		this.registroDAO = factory.getRegistroDAO();
 		this.alertaDAO = factory.getAlertaDAO();
 		this.notificacionDAO = factory.getNotificacionDAO();
+		this.ccompartidaDAO = factory.getCuentasCompartidasDAO();
+		this.participanteDAO = factory.getParticipanteDAO();
 	}
 	
 	
@@ -325,65 +332,8 @@ public enum ControladorRegistro implements IControladorRegistro {
 			throw new Exception("No se pudo borrar el gasto de la base de datos.", e);
 		}
 	}
-
-	// Validaciones y utilidades para el controlador
-	// -----------------------------------------------
-
-	// Quitamos espacios al principio y al final y todo a minusculas
-	private String normalizarNombre(String nombre) {
-		if (nombre == null)
-			return "";
-		
-		return nombre.trim().toLowerCase();
-	}
-
-	private Categoria buscarCategoria(String nombre) throws Exception {
-		String nombreBuscado = normalizarNombre(nombre);
-		if (nombreBuscado.isEmpty())
-			return null;
-		
-		return listarCategorias().stream()
-				.filter(c -> c.getNombre() != null && normalizarNombre(c.getNombre()).equals(nombreBuscado)).findFirst()
-				.orElse(null);
-	}
-
-	private boolean existeCategoria(String nombre) throws Exception {
-		return buscarCategoria(nombre) != null;
-	}
-
-	// Antes de llamar al dao se comprueba si se cumple con los valores logicos del
-	// modelo
-	private void validarRegistro(Registro registro) throws Exception {
-		List<String> errores = new ArrayList<>();
-
-		// fecha valida
-		if (registro.getFecha() == null)
-			errores.add("Falta la fecha.");
-		
-
-		// cantidad positiva
-		if (registro.getCantidad() == null || registro.getCantidad().compareTo(BigDecimal.ZERO) <= 0)
-			errores.add("El importe debe ser un mayor que 0.");
-		
-
-		// categoria valida y existente
-		String nombreCategoria = registro.getCategoria() != null ? registro.getCategoria().getNombre() : null;
-		if (nombreCategoria == null || nombreCategoria.isBlank()) {
-			errores.add("La categoría es obligatoria.");
-		} else {
-			Categoria existente = buscarCategoria(nombreCategoria);
-			if (existente == null) {
-				errores.add("La categoría '" + nombreCategoria + "' no existe en la BD.");
-			} else {
-				registro.setCategoria(existente);
-			}
-		}
-
-		// si hay algun error, debemos lanzar la expcepcion
-		if (!errores.isEmpty())
-			throw new IllegalArgumentException("No se puede guardar el registro:\n - " + String.join("\n - ", errores));
-		
-	}
+	
+	// ALERTAS -----------------------------------------------------------
 
 	@Override
 	public List<Alerta> getAlertasAll() throws Exception {
@@ -452,6 +402,8 @@ public enum ControladorRegistro implements IControladorRegistro {
 		alertaDAO.borrar(id);
 	}
 	
+	// NOTIFICACIONES -----------------------------------------------------------
+	
 	public List<Notificacion> getNotificacionesAll() throws Exception {
 	    try {
 	        return notificacionDAO.getAll();
@@ -460,5 +412,134 @@ public enum ControladorRegistro implements IControladorRegistro {
 	            "No se pudieron recuperar las notificaciones.", e
 	        );
 	    }
+	}
+
+	
+	// Cuenta compartida -----------------------------------------------------------
+	@Override
+	public void crearCuentaCompartida(CuentaCompartida cuenta, List<Participante> participantes) throws Exception {
+		
+		participantes.stream().forEach(p -> p.setCuentaCompartida(cuenta.getNombre()));
+		
+		try {
+			ccompartidaDAO.crear(cuenta);
+			crearParticipantes(participantes);
+		} catch (Exception e) {
+			System.err.println("[ControladorRegistro] No se pudo guardar la alerta en la base de datos. Detalle: "
+					+ e.getMessage());
+			e.printStackTrace();
+			throw new Exception("No se pudo guardar la alerta en la base de datos.", e);
+		}
+		
+	}
+
+	@Override
+	public List<CuentaCompartida> getAllCuentasCompartidas() throws Exception {
+		
+		try {
+			return ccompartidaDAO.getAll();
+		} catch (Exception e) {
+			System.err
+					.println("[ControladorRegistro] No se pudieron cargar las cuentas compartidas de la base de datos. Detalle: "
+							+ e.getMessage());
+			e.printStackTrace();
+			throw new Exception("No se pudieron cargar las cuentas compartidas de la base de datos.", e);
+		}
+	}
+
+	// PARTICIPANTE -----------------------------------------------------------
+	@Override
+	public List<Participante> getAllParticipantes() throws Exception {
+		try {
+			return participanteDAO.getAll();
+		} catch (Exception e) {
+			System.err
+					.println("[ControladorRegistro] No se pudieron cargar los participantes de la base de datos. Detalle: "
+							+ e.getMessage());
+			e.printStackTrace();
+			throw new Exception("No se pudieron cargar los participantes de la base de datos.", e);
+		}
+	}
+
+	public void crearParticipante(Participante participante) throws Exception {
+		try {
+			participanteDAO.crear(participante);
+		} catch (Exception e) {
+			System.err.println("[ControladorRegistro] No se pudo guardar el participante en la base de datos. Detalle: "
+					+ e.getMessage());
+			e.printStackTrace();
+			throw new Exception("No se pudo guardar el participante en la base de datos.", e);
+		}
+	}
+	
+	public void crearParticipantes(List<Participante> participantes) throws Exception{
+		participantes.stream().forEach(p -> {
+			try {
+				crearParticipante(p);
+			} catch (Exception e) {
+				System.err.println("[ControladorRegistro] No se pudo guardar los participantes en la base de datos. Detalle: "
+						+ e.getMessage());
+				e.printStackTrace();
+			}
+		});
+	}
+
+	// Validaciones y utilidades para el controlador
+	// -----------------------------------------------
+
+	// Quitamos espacios al principio y al final y todo a minusculas
+	private String normalizarNombre(String nombre) {
+		if (nombre == null)
+			return "";
+		
+		return nombre.trim().toLowerCase();
+	}
+
+	private Categoria buscarCategoria(String nombre) throws Exception {
+		String nombreBuscado = normalizarNombre(nombre);
+		if (nombreBuscado.isEmpty())
+			return null;
+		
+		return listarCategorias().stream()
+				.filter(c -> c.getNombre() != null && normalizarNombre(c.getNombre()).equals(nombreBuscado)).findFirst()
+				.orElse(null);
+	}
+
+	private boolean existeCategoria(String nombre) throws Exception {
+		return buscarCategoria(nombre) != null;
+	}
+
+	// Antes de llamar al dao se comprueba si se cumple con los valores logicos del
+	// modelo
+	private void validarRegistro(Registro registro) throws Exception {
+		List<String> errores = new ArrayList<>();
+
+		// fecha valida
+		if (registro.getFecha() == null)
+			errores.add("Falta la fecha.");
+		
+
+		// cantidad positiva
+		if (registro.getCantidad() == null || registro.getCantidad().compareTo(BigDecimal.ZERO) <= 0)
+			errores.add("El importe debe ser un mayor que 0.");
+		
+
+		// categoria valida y existente
+		String nombreCategoria = registro.getCategoria() != null ? registro.getCategoria().getNombre() : null;
+		if (nombreCategoria == null || nombreCategoria.isBlank()) {
+			errores.add("La categoría es obligatoria.");
+		} else {
+			Categoria existente = buscarCategoria(nombreCategoria);
+			if (existente == null) {
+				errores.add("La categoría '" + nombreCategoria + "' no existe en la BD.");
+			} else {
+				registro.setCategoria(existente);
+			}
+		}
+
+		// si hay algun error, debemos lanzar la expcepcion
+		if (!errores.isEmpty())
+			throw new IllegalArgumentException("No se puede guardar el registro:\n - " + String.join("\n - ", errores));
+		
 	}
 }

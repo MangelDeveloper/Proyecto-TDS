@@ -13,7 +13,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="es.um.proyecto.tds.controlador.MainViewController">
+<BorderPane xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="es.um.proyecto.tds.controlador.MainViewController">
 
     <top>
         <HBox alignment="CENTER_LEFT" spacing="8">
@@ -29,6 +29,7 @@
             <HBox HBox.hgrow="ALWAYS" />
             <Button fx:id="btnNotificaciones" onAction="#onVerNotificaciones" text="Ver notificaciones" />
          <Button onAction="#onAbrirCategorias" text="Categorías" />
+         <Button fx:id="btnCuentasCompartidas" onAction="#onCuentasCompartidas" text="Gestionar cuentas compartidas" />
         </HBox>
     </top>
 

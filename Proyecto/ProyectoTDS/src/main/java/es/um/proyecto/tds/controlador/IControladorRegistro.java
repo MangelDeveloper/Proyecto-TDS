@@ -7,7 +7,9 @@ import java.util.Optional;
 
 import es.um.proyecto.tds.modelo.Alerta;
 import es.um.proyecto.tds.modelo.Categoria;
+import es.um.proyecto.tds.modelo.CuentaCompartida;
 import es.um.proyecto.tds.modelo.Notificacion;
+import es.um.proyecto.tds.modelo.Participante;
 import es.um.proyecto.tds.modelo.Periodicidad;
 import es.um.proyecto.tds.modelo.Registro;
 
@@ -61,4 +63,13 @@ public interface IControladorRegistro {
 	//Método para controlar las notificaciones
 	
 	List<Notificacion> getNotificacionesAll() throws Exception;
+	
+	//Método para cuenta compartida
+	public List<CuentaCompartida> getAllCuentasCompartidas() throws Exception;
+	public void crearCuentaCompartida(CuentaCompartida cuenta, List<Participante> participantes) throws Exception;
+	
+	//Método para participantes
+	public List<Participante> getAllParticipantes() throws Exception;
+	public void crearParticipante(Participante participante) throws Exception;
+	public void crearParticipantes(List<Participante> participantes) throws Exception;
 }

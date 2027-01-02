@@ -32,6 +32,7 @@ import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.control.TextFormatter;
 import javafx.stage.Screen;
 import javafx.scene.layout.HBox;
 import javafx.stage.Modality;
@@ -64,7 +65,8 @@ public class MainViewController {
     @FXML private Button btnAbrirVentana;
     @FXML private Button btnAddAlerta;
     @FXML private Button btnNotificaciones;
-
+    @FXML private Button btnCuentasCompartidas;
+    
     // ---- Modelo ----
     private final ControladorRegistro controlador = ControladorRegistro.INSTANCE;
     private final ObservableList<Registro> registros = FXCollections.observableArrayList();
@@ -72,10 +74,12 @@ public class MainViewController {
     private Registro registroEditando;
     
     //Rutas de las vistas
-    private final String PATH_VIEW_ALERTA = "/es/um/proyecto/tds/view/alerta-view.fxml";
-    private final String PATH_VIEW_LECTURA = "/es/um/proyecto/tds/view/lectura-view.fxml";
-    private final String PATH_VIEW_CATEGORIA = "/es/um/proyecto/tds/view/categorias-view.fxml";
-    private final String PATH_VIEW_NOTIFICACIONES = "/es/um/proyecto/tds/view/notificaciones-view.fxml";
+    private final String PATH_BASE = "/es/um/proyecto/tds/view/";
+    private final String PATH_VIEW_ALERTA = PATH_BASE+"alerta-view.fxml";
+    private final String PATH_VIEW_LECTURA = PATH_BASE+"lectura-view.fxml";
+    private final String PATH_VIEW_CATEGORIA = PATH_BASE+"categorias-view.fxml";
+    private final String PATH_VIEW_NOTIFICACIONES = PATH_BASE+"notificaciones-view.fxml";
+    private final String PATH_VIEW_CCOMPARTIDAS = PATH_BASE+"ccompartidas-view.fxml";
     
     //Dimensiones de la ventana alerta
     private final double WIDTH_ALERTA = 0.22;
@@ -85,7 +89,7 @@ public class MainViewController {
     private final int MAX_WIDTH_ALERTA_WINDOW = 1080;
     private final int MAX_HEIGHT_ALERTA_WINDOW = 900;
 
-  //Dimensiones de la ventana notificaciones
+    //Dimensiones de la ventana notificaciones
     private final double WIDTH_NOTIFICACIONES = 0.22;
     private final double HEIGHT_NOTIFICACIONES = 0.15;
     private final int MIN_WIDTH_NOTIFICACIONES_WINDOW = 900;
@@ -93,16 +97,61 @@ public class MainViewController {
     private final int MAX_WIDTH_NOTIFICACIONES_WINDOW = 1080;
     private final int MAX_HEIGHT_NOTIFICACIONES_WINDOW = 900;
     
+  //Dimensiones de la ventana cuentas compartidas
+    private final double WIDTH_CCOMPARTIDAS = 0.22;
+    private final double HEIGHT_CCOMPARTIDAS = 0.15;
+    private final int MIN_WIDTH_CCOMPARTIDAS_WINDOW = 900;
+    private final int MIN_HEIGHT_CCOMPARTIDAS_WINDOW = 700;
+    private final int MAX_WIDTH_CCOMPARTIDAS_WINDOW = 1080;
+    private final int MAX_HEIGHT_CCOMPARTIDAS_WINDOW = 900;
+    
     @FXML
     private void initialize() {
         configurarTabla();
         tablaGastos.setItems(registros);
         tablaGastos.setPlaceholder(new Label("No hay gastos registrados."));
+        txtCantidad.setTextFormatter(
+    			new TextFormatter<String>(change -> {
+    				
+    				String texto = change.getControlNewText();
+    				if (texto.isEmpty() || texto.matches("\\d{1,7}(\\.\\d{0,2})?"))
+    	                return change;
+    	            
+
+    	            return null;
+    			})
+    	);
         cargarCategorias();
         limpiarFormulario();
         refrescarLista();
     }
 
+    @FXML
+    private void onCuentasCompartidas() {
+    	FXMLLoader loader = new FXMLLoader(App.class.getResource(PATH_VIEW_CCOMPARTIDAS));
+    	
+    	Scene scene;
+		try {
+			Screen screen = Screen.getPrimary();
+			Rectangle2D bounds = screen.getVisualBounds();
+
+			double width = bounds.getWidth() * WIDTH_CCOMPARTIDAS;
+			double height = bounds.getHeight() * HEIGHT_CCOMPARTIDAS;
+			
+			scene = new Scene(loader.load(), width, height);
+			Stage stage = new Stage();
+	        stage.setTitle("Gestión de cuentas compartidas");
+	        stage.setScene(scene);
+	        stage.setMinWidth(MIN_WIDTH_CCOMPARTIDAS_WINDOW);
+	        stage.setMaxWidth(MAX_WIDTH_CCOMPARTIDAS_WINDOW);
+	        stage.setMinHeight(MIN_HEIGHT_CCOMPARTIDAS_WINDOW);
+	        stage.setMaxHeight(MAX_HEIGHT_CCOMPARTIDAS_WINDOW);
+	        stage.show();
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+    }
+    
     // ------------------------------------------------------------------
     // Manejadores de eventos
     // ------------------------------------------------------------------
@@ -111,7 +160,7 @@ public class MainViewController {
     private void onFiltrar() {
         refrescarLista();
     }
-
+    
     @FXML
     private void onVerNotificaciones() {
     	FXMLLoader loader = new FXMLLoader(
