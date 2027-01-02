@@ -1,6 +1,8 @@
 package es.um.proyecto.tds.vista;
 
 import es.um.proyecto.tds.arranque.App;
+import es.um.proyecto.tds.arranque.Configuracion;
+import es.um.proyecto.tds.controlador.AppController;
 import es.um.proyecto.tds.modelo.Categoria;
 import es.um.proyecto.tds.modelo.Registro;
 
@@ -66,7 +68,7 @@ public class MainViewController {
     @FXML private Button btnNotificaciones;
 
     // ---- Modelo ----
-    private final ControlRegistroImpl controlador = ControlRegistroImpl.INSTANCE;
+    private final AppController controlador = Configuracion.getInstancia().getAppController();
     private final ObservableList<Registro> registros = FXCollections.observableArrayList();
     private final DateTimeFormatter formatoFecha = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private Registro registroEditando;

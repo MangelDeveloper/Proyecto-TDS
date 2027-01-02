@@ -21,7 +21,7 @@ import javafx.scene.control.Alert;
 
 public class ControlRegistroImpl implements ControlRegistro {
 
-	// Los DAO acceden al respositorio de categorias y de registros
+	//Los DAO acceden al respositorio de categorias y de registros
 	private final CategoriaDAO categoriaDAO;
 	private final RegistroDAO registroDAO;
 	private final ControlAlerta controlAlerta;
@@ -34,8 +34,7 @@ public class ControlRegistroImpl implements ControlRegistro {
 	}
 	
 	
-
-	// CATEGORÍAS -----------------------------------------------------------
+	//CATEGORÍAS -----------------------------------------------------------
 
 	@Override
 	public List<Categoria> listarCategorias() throws Exception {
@@ -52,8 +51,8 @@ public class ControlRegistroImpl implements ControlRegistro {
 
 	@Override
 	public void inicializarCategorias() throws Exception {
-		List<String> nombres = List.of("Alimentación", "Transporte", "Entretenimiento",
-				Categoria.CATEGORIA_POR_DEFECTO);
+		List<String> nombres = List.of("Alimentación", "Transporte", "Entretenimiento", Categoria.CATEGORIA_POR_DEFECTO);
+		
 		for (String nombre : nombres) {
 			if (!existeCategoria(nombre)) {
 				Categoria categoria = new Categoria(nombre);
@@ -73,19 +72,18 @@ public class ControlRegistroImpl implements ControlRegistro {
 	@Override
 	// la categoria se crea normalizada
 	public void crearCategoria(Categoria categoria) throws Exception {
-		if (categoria == null) {
+		if (categoria == null) 
 			throw new IllegalArgumentException("La categoría no puede ser nula.");
-		}
-
-		// quitamos los espacios iniciales y finales y lo pasa todo a minusculas
+		
+		//quitamos los espacios iniciales y finales y lo pasa todo a minusculas
 		String nombreNormalizado = normalizarNombre(categoria.getNombre());
 
-		if (nombreNormalizado.isEmpty()) {
+		if (nombreNormalizado.isEmpty())
 			throw new IllegalArgumentException("El nombre de la categoría no puede estar vacío.");
-		}
-		if (existeCategoria(nombreNormalizado)) {
+		
+		if (existeCategoria(nombreNormalizado))
 			throw new IllegalArgumentException("Ya existe una categoría con el nombre '" + nombreNormalizado + "'.");
-		}
+		
 		categoria.setNombre(nombreNormalizado);
 		try {
 			categoriaDAO.crear(categoria);
@@ -105,15 +103,15 @@ public class ControlRegistroImpl implements ControlRegistro {
 
 	@Override
 	public void modificarCategoria(Categoria categoria, String nuevoNombre) throws Exception {
-		if (categoria == null) {
+		if (categoria == null)
 			throw new IllegalArgumentException("La categoría no puede ser nula.");
-		}
+		
 
 		// ver si está en la BD
 		Categoria existente = buscarCategoria(categoria.getNombre());
-		if (existente == null) {
+		if (existente == null)
 			throw new IllegalArgumentException("La categoría '" + categoria.getNombre() + "' no existe en la BD.");
-		}
+		
 
 		// comprobar que el nuevo nombre es válido y se normaliza
 		String nombreNuevo = normalizarNombre(nuevoNombre);
@@ -216,8 +214,7 @@ public class ControlRegistroImpl implements ControlRegistro {
 			registroDAO.crear(registro);
 
 			List<Registro> registros = registroDAO.getAll();
-			
-			//-- TODO
+			controlAlerta.comprobarAlertas(registros);
 			
 		} catch (Exception e) {
 			System.err.println("[ControladorRegistro] No se pudo guardar el gasto en la base de datos. Detalle: "

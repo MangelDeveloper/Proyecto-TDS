@@ -2,6 +2,8 @@ package es.um.proyecto.tds.vista;
 
 import java.util.Optional;
 
+import es.um.proyecto.tds.arranque.Configuracion;
+import es.um.proyecto.tds.controlador.AppController;
 import es.um.proyecto.tds.controlador.ControlRegistroImpl;
 import es.um.proyecto.tds.modelo.Categoria;
 import javafx.collections.FXCollections;
@@ -22,7 +24,7 @@ public class CategoriaViewController {
     @FXML private TextField txtNombreCategoria;
     @FXML private Label lblMensaje;
 
-    private final ControlRegistroImpl controlador = ControlRegistroImpl.INSTANCE;
+    private final AppController controlador = Configuracion.getInstancia().getAppController();
     private final ObservableList<Categoria> categorias = FXCollections.observableArrayList();
 
     @FXML

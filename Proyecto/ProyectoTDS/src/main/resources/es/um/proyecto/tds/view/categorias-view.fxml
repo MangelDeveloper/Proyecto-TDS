@@ -9,7 +9,7 @@
 <?import javafx.scene.layout.VBox?>
 
 <VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="es.um.proyecto.tds.controlador.CategoriaViewController"
+      fx:controller="es.um.proyecto.tds.vista.CategoriaViewController"
       prefHeight="440.0" prefWidth="460.0" spacing="10">
     <padding>
         <Insets bottom="12" left="12" right="12" top="12" />

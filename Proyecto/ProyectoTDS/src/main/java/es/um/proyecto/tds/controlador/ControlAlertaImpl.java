@@ -64,9 +64,7 @@ public class ControlAlertaImpl implements ControlAlerta{
 		        Alert warning = new Alert(Alert.AlertType.WARNING);
 		        warning.setTitle("Notificación");
 		        warning.setHeaderText(null);
-		        warning.setContentText(
-		            "Se ha excedido el límite de gasto " + alerta.getLimite()
-		        );
+		        warning.setContentText("Se ha excedido el límite de gasto " + alerta.getLimite());
 		        warning.showAndWait();
 		    }
 		}

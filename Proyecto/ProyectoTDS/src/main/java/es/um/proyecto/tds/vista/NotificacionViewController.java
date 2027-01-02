@@ -14,7 +14,8 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TableCell;
-
+import es.um.proyecto.tds.arranque.Configuracion;
+import es.um.proyecto.tds.controlador.AppController;
 import es.um.proyecto.tds.modelo.Notificacion;
 
 public class NotificacionViewController {
@@ -28,7 +29,7 @@ public class NotificacionViewController {
     @FXML
     private TableColumn<Notificacion, String> colEstado;
 
-    private final ControlRegistroImpl controlador = ControlRegistroImpl.INSTANCE;
+    private final AppController controlador = Configuracion.getInstancia().getAppController();
     private final ObservableList<Notificacion> notificaciones = FXCollections.observableArrayList();
     private static final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 

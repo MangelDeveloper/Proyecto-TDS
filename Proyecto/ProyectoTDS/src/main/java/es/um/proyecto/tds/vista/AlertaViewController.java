@@ -8,6 +8,10 @@ import java.time.temporal.ChronoUnit;
 import java.util.Locale;
 import java.util.Optional;
 
+import es.um.proyecto.tds.arranque.Configuracion;
+import es.um.proyecto.tds.controlador.AppController;
+import es.um.proyecto.tds.controlador.AppControllerImpl;
+import es.um.proyecto.tds.controlador.ControlAlertaImpl;
 import es.um.proyecto.tds.modelo.Alerta;
 import es.um.proyecto.tds.modelo.Categoria;
 import es.um.proyecto.tds.modelo.Periodicidad;
@@ -59,7 +63,7 @@ public class AlertaViewController {
     @FXML private TableColumn<Alerta, Void> colAcciones;
     
     // ---- Modelo ----
-    private final ControlRegistroImpl controlador = ControlRegistroImpl.INSTANCE;
+    private final AppController controlador = Configuracion.getInstancia().getAppController();
     private final ObservableList<Categoria> categorias = FXCollections.observableArrayList();
     private final ObservableList<Alerta> alertas = FXCollections.observableArrayList();
     private boolean isEditando = false;

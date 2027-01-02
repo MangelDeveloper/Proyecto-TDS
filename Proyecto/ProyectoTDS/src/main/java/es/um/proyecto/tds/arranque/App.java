@@ -26,7 +26,8 @@ public class App extends Application {
     	// se crea la base de datos inicial (las tablas) y las 4 categorías por defecto 
         try {
             SQLiteConection.crearBaseDatos();
-            ControlRegistroImpl.INSTANCE.inicializarCategorias();
+            Configuracion.setInstancia(new ConfiguracionImpl());
+            Configuracion.getInstancia().getAppController().inicializarCategorias();
         } catch (Exception e) {
             e.printStackTrace();
         }
